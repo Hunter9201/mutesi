@@ -238,7 +238,7 @@
             justify-content: center;
         }
 
-        /* ===== HERO SECTION ===== */
+        /* ===== HERO SECTION - MOBILE OPTIMIZED IMAGE ===== */
         .hero-section {
             padding: 180px 0 120px;
             background: linear-gradient(rgba(10, 41, 41, 0.9), rgba(29, 77, 77, 0.95)), url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
@@ -349,6 +349,7 @@
             box-shadow: var(--shadow-medium);
         }
 
+        /* HERO IMAGE CONTAINER - MOBILE OPTIMIZED */
         .hero-image-container {
             position: relative;
             border-radius: var(--border-radius-md);
@@ -359,17 +360,24 @@
             animation: fadeInUp 1s 0.5s forwards;
             will-change: transform;
             border: 1px solid rgba(205, 127, 50, 0.2);
-        }
-
-        .hero-image {
             width: 100%;
             height: auto;
+            max-height: 700px;
+        }
+
+        /* HERO IMAGE - MOBILE OPTIMIZATION */
+        .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
             display: block;
             transition: transform 1s ease;
-            max-width: 100%;
-            object-fit: cover;
-            aspect-ratio: 3/4;
             background-color: var(--emerald-dark);
+            /* Ensure proper loading */
+            loading: lazy;
+            /* Critical image - load immediately on mobile */
+            fetchpriority: high;
         }
 
         .hero-image-container:hover .hero-image {
@@ -387,6 +395,7 @@
             box-shadow: var(--shadow-medium);
             z-index: 2;
             border-left: 4px solid var(--bronze-primary);
+            max-width: calc(100% - 60px);
         }
 
         .hero-badge-title {
@@ -394,11 +403,53 @@
             font-weight: 700;
             margin-bottom: 5px;
             color: var(--emerald-dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .hero-badge-text {
             font-size: 0.9rem;
             color: var(--gray-medium);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Image loading optimization */
+        .hero-image.loading {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .hero-image.loaded {
+            opacity: 1;
+        }
+
+        /* Fallback for image loading issues */
+        .image-fallback {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--emerald-dark) 0%, var(--emerald-medium) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bronze-secondary);
+            font-size: 1.2rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+
+        .hero-image-container.image-error .image-fallback {
+            opacity: 1;
+        }
+
+        .hero-image-container.image-error .hero-image {
+            opacity: 0;
         }
 
         /* ===== SERVICES SECTION ===== */
@@ -607,17 +658,18 @@
             box-shadow: var(--shadow-elevated);
             will-change: transform;
             border: 1px solid rgba(205, 127, 50, 0.2);
+            height: auto;
         }
 
         .about-image {
             width: 100%;
-            height: auto;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
             display: block;
             transition: transform 1s ease;
-            max-width: 100%;
-            object-fit: cover;
-            aspect-ratio: 3/4;
             background-color: var(--emerald-dark);
+            max-height: 700px;
         }
 
         .about-image-container:hover .about-image {
@@ -1254,7 +1306,7 @@
             transform: translateY(0);
         }
 
-        /* ===== RESPONSIVE DESIGN ===== */
+        /* ===== MOBILE-SPECIFIC IMAGE OPTIMIZATIONS ===== */
         @media (max-width: 1200px) {
             .container {
                 padding: 0 30px;
@@ -1266,6 +1318,11 @@
             
             .section-title {
                 font-size: 2.5rem;
+            }
+            
+            .hero-image-container,
+            .about-image-container {
+                max-height: 600px;
             }
         }
 
@@ -1284,8 +1341,15 @@
             
             .hero-image-container {
                 order: 1;
-                max-width: 600px;
+                max-width: 500px;
                 margin: 0 auto;
+                max-height: 500px;
+            }
+            
+            .about-image-container {
+                max-width: 500px;
+                margin: 0 auto;
+                max-height: 500px;
             }
             
             .services-grid {
@@ -1328,6 +1392,12 @@
             .nav-cta {
                 display: none;
             }
+            
+            /* Optimize images for tablet */
+            .hero-image,
+            .about-image {
+                object-position: center 30%;
+            }
         }
 
         @media (max-width: 768px) {
@@ -1352,19 +1422,30 @@
                 margin-right: 8px;
             }
             
+            /* HERO SECTION MOBILE OPTIMIZATIONS */
             .hero-section {
                 padding: 140px 0 80px;
                 background-attachment: scroll;
+                background-size: cover;
+                background-position: center;
             }
             
             .hero-title {
                 font-size: 2.2rem;
                 line-height: 1.2;
+                text-align: center;
             }
             
             .hero-subtitle {
                 font-size: 1.1rem;
                 line-height: 1.5;
+                text-align: center;
+                max-width: 100%;
+            }
+            
+            .hero-pretitle {
+                justify-content: center;
+                font-size: 0.9rem;
             }
             
             .hero-badge {
@@ -1372,8 +1453,45 @@
                 bottom: 20px;
                 padding: 12px 18px;
                 max-width: calc(100% - 40px);
+                font-size: 0.9rem;
             }
             
+            .hero-image-container {
+                max-height: 400px;
+                width: 100%;
+                margin: 0 auto;
+                transform: translateY(30px);
+            }
+            
+            .hero-image {
+                object-position: center 25%;
+                height: 400px;
+                width: 100%;
+            }
+            
+            /* ABOUT SECTION MOBILE OPTIMIZATIONS */
+            .about-image-container {
+                max-height: 400px;
+                width: 100%;
+                margin: 0 auto;
+            }
+            
+            .about-image {
+                object-position: center 25%;
+                height: 400px;
+                width: 100%;
+            }
+            
+            .about-badge {
+                position: relative;
+                bottom: auto;
+                right: auto;
+                margin: 20px 0 0;
+                max-width: 100%;
+                padding: 15px;
+            }
+            
+            /* MOBILE-SPECIFIC STYLES */
             .services-grid {
                 grid-template-columns: 1fr;
                 gap: 30px;
@@ -1393,19 +1511,13 @@
             
             .about-title {
                 font-size: 1.8rem;
+                text-align: center;
             }
             
             .about-quote {
                 font-size: 1.1rem;
                 padding-left: 20px;
-            }
-            
-            .about-badge {
-                position: relative;
-                bottom: auto;
-                right: auto;
-                margin: 20px 0 0;
-                max-width: 100%;
+                text-align: left;
             }
             
             .expertise-container {
@@ -1430,6 +1542,7 @@
             .testimonial-text {
                 font-size: 1.1rem;
                 line-height: 1.5;
+                text-align: center;
             }
             
             .contact-container {
@@ -1442,6 +1555,7 @@
             
             .form-title {
                 font-size: 1.5rem;
+                text-align: center;
             }
             
             .footer-container {
@@ -1451,6 +1565,19 @@
             
             .footer-column {
                 margin-bottom: 30px;
+                text-align: center;
+            }
+            
+            .footer-logo {
+                justify-content: center;
+            }
+            
+            .footer-links {
+                text-align: center;
+            }
+            
+            .footer-links a {
+                justify-content: center;
             }
             
             .main-footer {
@@ -1472,11 +1599,17 @@
             
             .section-title {
                 font-size: 1.8rem;
+                text-align: center;
             }
             
             .section-subtitle {
                 font-size: 1.05rem;
                 line-height: 1.5;
+                text-align: center;
+            }
+            
+            .section-pretitle {
+                text-align: center;
             }
             
             .about-stats {
@@ -1488,20 +1621,33 @@
                 font-size: 2rem;
             }
             
+            .stat-label {
+                font-size: 0.85rem;
+            }
+            
             .contact-form input,
             .contact-form select,
             .contact-form textarea {
                 padding: 16px;
+                font-size: 16px;
+            }
+            
+            .expertise-caption,
+            .service-content,
+            .contact-details {
+                text-align: center;
             }
         }
 
         @media (max-width: 480px) {
+            /* EXTRA SMALL DEVICE OPTIMIZATIONS */
             .hero-title {
                 font-size: 1.8rem;
+                line-height: 1.1;
             }
             
             .hero-pretitle {
-                font-size: 0.9rem;
+                font-size: 0.85rem;
                 letter-spacing: 2px;
             }
             
@@ -1511,10 +1657,146 @@
             
             .service-title {
                 font-size: 1.3rem;
+                text-align: center;
             }
             
             .expertise-title {
                 font-size: 1.1rem;
+            }
+            
+            .about-stat {
+                padding: 15px;
+                background: rgba(212, 175, 55, 0.05);
+                border-radius: var(--border-radius-sm);
+            }
+            
+            /* HERO IMAGE EXTRA MOBILE OPTIMIZATION */
+            .hero-image-container {
+                max-height: 350px;
+                margin: 0 -20px;
+                width: calc(100% + 40px);
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+            }
+            
+            .hero-image {
+                height: 350px;
+                object-position: center 20%;
+            }
+            
+            .hero-badge {
+                left: 15px;
+                bottom: 15px;
+                padding: 10px 15px;
+                max-width: calc(100% - 30px);
+            }
+            
+            /* ABOUT IMAGE EXTRA MOBILE OPTIMIZATION */
+            .about-image-container {
+                max-height: 350px;
+                margin: 0 -20px;
+                width: calc(100% + 40px);
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+            }
+            
+            .about-image {
+                height: 350px;
+                object-position: center 20%;
+            }
+            
+            /* EXPERTISE IMAGES ON MOBILE */
+            .expertise-image {
+                aspect-ratio: 1/1;
+                object-position: center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .hero-image-container {
+                max-height: 380px;
+            }
+            
+            .hero-image {
+                height: 380px;
+            }
+        }
+
+        /* Portrait mode specific optimizations */
+        @media (max-width: 768px) and (orientation: portrait) {
+            .hero-image-container {
+                max-height: 450px;
+            }
+            
+            .hero-image {
+                height: 450px;
+                object-position: center 20%;
+            }
+            
+            .about-image-container {
+                max-height: 450px;
+            }
+            
+            .about-image {
+                height: 450px;
+                object-position: center 20%;
+            }
+        }
+
+        /* Landscape mode specific optimizations */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .hero-image-container {
+                max-height: 300px;
+            }
+            
+            .hero-image {
+                height: 300px;
+                object-position: center 30%;
+            }
+            
+            .about-image-container {
+                max-height: 300px;
+            }
+            
+            .about-image {
+                height: 300px;
+                object-position: center 30%;
+            }
+        }
+
+        /* High-resolution mobile devices */
+        @media only screen and (-webkit-min-device-pixel-ratio: 2),
+               only screen and (min-resolution: 192dpi) {
+            .hero-image,
+            .about-image,
+            .expertise-image {
+                image-rendering: -webkit-optimize-contrast;
+                image-rendering: crisp-edges;
+            }
+        }
+
+        /* Image loading performance */
+        @media (prefers-reduced-motion: reduce) {
+            .hero-image,
+            .about-image,
+            .expertise-image {
+                transition: none;
+            }
+            
+            .hero-image-container:hover .hero-image,
+            .about-image-container:hover .about-image,
+            .expertise-frame:hover .expertise-image {
+                transform: none;
             }
         }
     </style>
@@ -1550,7 +1832,7 @@
         </div>
     </header>
 
-    <!-- Hero Section -->
+    <!-- Hero Section with Mobile-Optimized Image -->
     <section class="hero-section" id="home">
         <div class="container hero-container">
             <div class="hero-content">
@@ -1571,9 +1853,29 @@
                 </div>
             </div>
             
-            <div class="hero-image-container">
-                <img src="https://i.postimg.cc/1gF5yGny/Whats-App-Image-2025-12-31-at-15-27-08.jpg" 
-                     alt="Mutesi Elizabeth - Legal Counsel" class="hero-image">
+            <div class="hero-image-container" id="heroImageContainer">
+                <!-- Mobile-Optimized Hero Image -->
+                <img 
+                    src="https://i.postimg.cc/1gF5yGny/Whats-App-Image-2025-12-31-at-15-27-08.jpg" 
+                    alt="Mutesi Elizabeth - Legal Counsel" 
+                    class="hero-image loading"
+                    loading="eager"
+                    onload="this.classList.remove('loading'); this.classList.add('loaded');"
+                    onerror="handleImageError(this)"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    srcset="
+                        https://i.postimg.cc/1gF5yGny/Whats-App-Image-2025-12-31-at-15-27-08.jpg?w=400 400w,
+                        https://i.postimg.cc/1gF5yGny/Whats-App-Image-2025-12-31-at-15-27-08.jpg?w=800 800w,
+                        https://i.postimg.cc/1gF5yGny/Whats-App-Image-2025-12-31-at-15-27-08.jpg 1200w
+                    "
+                >
+                <div class="image-fallback">
+                    <i class="fas fa-user-tie fa-3x" style="margin-bottom: 15px;"></i>
+                    <div style="text-align: center;">
+                        <h3 style="color: var(--bronze-secondary); margin-bottom: 5px;">Mutesi Elizabeth</h3>
+                        <p style="color: var(--bronze-accent); font-size: 0.9rem;">Principal Legal Counsel</p>
+                    </div>
+                </div>
                 <div class="hero-badge">
                     <div class="hero-badge-title">Mutesi Elizabeth</div>
                     <div class="hero-badge-text">Principal Legal Counsel</div>
@@ -1668,9 +1970,29 @@
     <!-- About Counsel Section -->
     <section class="about-section" id="about">
         <div class="container about-container">
-            <div class="about-image-container">
-                <img src="https://i.postimg.cc/06S29YMP/Whats-App-Image-2025-12-31-at-15-27-28.jpg" 
-                     alt="Mutesi Elizabeth - Professional Counsel" class="about-image">
+            <div class="about-image-container" id="aboutImageContainer">
+                <!-- Mobile-Optimized About Image -->
+                <img 
+                    src="https://i.postimg.cc/06S29YMP/Whats-App-Image-2025-12-31-at-15-27-28.jpg" 
+                    alt="Mutesi Elizabeth - Professional Counsel" 
+                    class="about-image loading"
+                    loading="lazy"
+                    onload="this.classList.remove('loading'); this.classList.add('loaded');"
+                    onerror="handleImageError(this)"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    srcset="
+                        https://i.postimg.cc/06S29YMP/Whats-App-Image-2025-12-31-at-15-27-28.jpg?w=400 400w,
+                        https://i.postimg.cc/06S29YMP/Whats-App-Image-2025-12-31-at-15-27-28.jpg?w=800 800w,
+                        https://i.postimg.cc/06S29YMP/Whats-App-Image-2025-12-31-at-15-27-28.jpg 1200w
+                    "
+                >
+                <div class="image-fallback">
+                    <i class="fas fa-user-tie fa-3x" style="margin-bottom: 15px;"></i>
+                    <div style="text-align: center;">
+                        <h3 style="color: var(--bronze-secondary); margin-bottom: 5px;">Mutesi Elizabeth</h3>
+                        <p style="color: var(--bronze-accent); font-size: 0.9rem;">Professional Counsel</p>
+                    </div>
+                </div>
                 <div class="about-badge">
                     <div class="about-badge-title">Professional Counsel</div>
                     <p class="hero-badge-text">Mutesi Elizabeth combines legal expertise with 
@@ -1765,8 +2087,12 @@
             
             <div class="expertise-display">
                 <div class="expertise-frame fade-in">
-                    <img src="https://i.postimg.cc/1gF5yGny/Whats-App-Image-2025-12-31-at-15-27-08.jpg" 
-                         alt="Mutesi Elizabeth Professional Photo" class="expertise-image">
+                    <img 
+                        src="https://i.postimg.cc/1gF5yGny/Whats-App-Image-2025-12-31-at-15-27-08.jpg" 
+                        alt="Mutesi Elizabeth Professional Photo" 
+                        class="expertise-image"
+                        loading="lazy"
+                    >
                     <div class="expertise-caption">
                         <h4>Professional Counsel</h4>
                         <p>Mutesi Elizabeth, LLB</p>
@@ -1774,8 +2100,12 @@
                 </div>
                 
                 <div class="expertise-frame fade-in">
-                    <img src="https://i.postimg.cc/06S29YMP/Whats-App-Image-2025-12-31-at-15-27-28.jpg" 
-                         alt="Mutesi Elizabeth Legal Consultation" class="expertise-image">
+                    <img 
+                        src="https://i.postimg.cc/06S29YMP/Whats-App-Image-2025-12-31-at-15-27-28.jpg" 
+                        alt="Mutesi Elizabeth Legal Consultation" 
+                        class="expertise-image"
+                        loading="lazy"
+                    >
                     <div class="expertise-caption">
                         <h4>Legal Consultation</h4>
                         <p>Client-Focused Service</p>
@@ -2147,6 +2477,13 @@
                     fadeElements.forEach(el => {
                         el.style.transitionDelay = '0.1s';
                     });
+                    
+                    // Preload hero image for mobile
+                    const heroImage = document.querySelector('.hero-image');
+                    if (heroImage && !heroImage.complete) {
+                        // Force immediate loading on mobile
+                        heroImage.loading = 'eager';
+                    }
                 }
             }
             
@@ -2177,6 +2514,16 @@
                 }
             });
             
+            // Image error handling
+            window.handleImageError = function(img) {
+                console.error('Image failed to load:', img.src);
+                const container = img.closest('.hero-image-container, .about-image-container');
+                if (container) {
+                    container.classList.add('image-error');
+                }
+                img.style.opacity = '0';
+            };
+            
             // Initialize animations on load
             triggerScrollAnimations();
             
@@ -2184,6 +2531,22 @@
             if (window.scrollY > 50) {
                 mainHeader.classList.add('scrolled');
             }
+            
+            // Preload critical hero image for mobile
+            function preloadHeroImage() {
+                const heroImage = document.querySelector('.hero-image');
+                if (heroImage && window.innerWidth <= 768) {
+                    // Create a preload link for mobile
+                    const preloadLink = document.createElement('link');
+                    preloadLink.rel = 'preload';
+                    preloadLink.as = 'image';
+                    preloadLink.href = heroImage.src;
+                    document.head.appendChild(preloadLink);
+                }
+            }
+            
+            // Call preload on load
+            window.addEventListener('load', preloadHeroImage);
         });
     </script>
     <style>
